@@ -31,4 +31,69 @@ describe('POST /api/auth/register', () => {
     expect(stored.passwordHash).not.toBe(password);
     expect(await bcrypt.compare(password, stored.passwordHash)).toBe(true);
   });
+	
+  it('rejects registration when email is missing', async () => {
+    const response = await request(createApp())
+      .post('/api/auth/register')
+      .send({ password: 'Secret123!' });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+    expect(response.body.error.message).toBe('Request validation failed');
+    expect(response.body.error.details).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ field: 'email' }),
+      ]),
+    );
+    expect(await prisma.user.count()).toBe(0);
+  });
+
+  it('rejects registration when email format is invalid', async () => {
+    const response = await request(createApp())
+      .post('/api/auth/register')
+      .send({ email: 'invalid-email', password: 'Secret123!' });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+    expect(response.body.error.message).toBe('Request validation failed');
+    expect(response.body.error.details).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ field: 'email' }),
+      ]),
+    );
+    expect(await prisma.user.count()).toBe(0);
+  });
+
+  it('rejects registration when password is missing', async () => {
+    const response = await request(createApp())
+      .post('/api/auth/register')
+      .send({ email: 'asha@example.com' });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+    expect(response.body.error.message).toBe('Request validation failed');
+    expect(response.body.error.details).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ field: 'password' }),
+      ]),
+    );
+    expect(await prisma.user.count()).toBe(0);
+  });
+
+  it('rejects registration when password is shorter than 8 characters', async () => {
+    const response = await request(createApp())
+      .post('/api/auth/register')
+      .send({ email: 'asha@example.com', password: 'Short7!' });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+    expect(response.body.error.message).toBe('Request validation failed');
+    expect(response.body.error.details).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ field: 'password' }),
+      ]),
+    );
+    expect(await prisma.user.count()).toBe(0);
+  });
+
 });
