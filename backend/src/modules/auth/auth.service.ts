@@ -1,6 +1,8 @@
 import { hashPassword } from '../../lib/password';
 import { prisma } from '../../lib/prisma';
 import { signToken } from '../../lib/token';
+import { AppError } from '../../errors/AppError';
+import { verifyPassword } from '../../lib/password';
 
 export type RegisterInput = { email: string; password: string };
 
@@ -22,11 +24,21 @@ export type LoginResult = {
   user: { id: number; email: string };
 };
 
-export async function loginUser({ email }: LoginInput): Promise<LoginResult> {
-  // Password verification will be added in the next TDD slice.
-  const user = await prisma.user.findUniqueOrThrow({
+export async function loginUser({
+  email,
+  password,
+}: LoginInput): Promise<LoginResult> {
+  const user = await prisma.user.findUnique({
     where: { email },
   });
+
+  if (!user || !(await verifyPassword(password, user.passwordHash))) {
+    throw new AppError(
+      401,
+      'INVALID_CREDENTIALS',
+      'Invalid email or password',
+    );
+  }
 
   return {
     token: signToken(user.id),
