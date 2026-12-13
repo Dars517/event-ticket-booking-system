@@ -75,3 +75,10 @@ export const updateEventSchema = z.object({
   (data) => Object.keys(data).length > 0,
   'At least one field must be provided',
 );
+
+export const addSeatsSchema = z.object({
+  seats: z
+    .number()
+    .int('Number of seats must be a whole number')
+    .min(1, 'At least one seat must be added'),
+});

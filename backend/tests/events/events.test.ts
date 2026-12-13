@@ -368,3 +368,139 @@ describe('DELETE /api/events/:id', () => {
     expect(deletedEvent).toBeNull();
   });
 });
+
+
+describe('GET /api/events/search', () => {
+  it('searches upcoming events using the required search endpoint', async () => {
+    await prisma.event.create({
+      data: {
+        eventCode: 'EVT-SEARCH-ROUTE',
+        name: 'Rock Music Night',
+        venue: 'Pune Arena',
+        category: 'music',
+        startsAt: new Date(Date.now() + 7 * 86400000),
+        ticketPrice: '500.00',
+        seatsAvailable: 100,
+      },
+    });
+
+    const response = await request(createApp())
+      .get('/api/events/search?search=Rock');
+
+    expect(response.status).toBe(200);
+    expect(response.body.events).toHaveLength(1);
+    expect(response.body.events[0].eventCode).toBe('EVT-SEARCH-ROUTE');
+  });
+});
+
+describe('PUT /api/events/:id', () => {
+  it('allows an admin to update an event using PUT', async () => {
+    const admin = await prisma.user.create({
+      data: {
+        email: 'put-admin@example.com',
+        passwordHash: 'test-hash',
+        role: 'ADMIN',
+      },
+    });
+
+    const token = signToken(admin.id);
+
+    const event = await prisma.event.create({
+      data: {
+        eventCode: 'EVT-PUT',
+        name: 'Original Event',
+        venue: 'Pune Arena',
+        category: 'music',
+        startsAt: new Date(Date.now() + 7 * 86400000),
+        ticketPrice: '500.00',
+        seatsAvailable: 100,
+      },
+    });
+
+    const response = await request(createApp())
+      .put(`/api/events/${event.id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ name: 'Updated Using PUT' });
+
+    expect(response.status).toBe(200);
+    expect(response.body.event.name).toBe('Updated Using PUT');
+  });
+});
+
+
+describe('POST /api/events/:id/add-seats', () => {
+  it('allows an admin to add seats to an event', async () => {
+    const admin = await prisma.user.create({
+      data: {
+        email: 'add-seats-admin@example.com',
+        passwordHash: 'test-hash',
+        role: 'ADMIN',
+      },
+    });
+
+    const event = await prisma.event.create({
+      data: {
+        eventCode: 'EVT-ADD-SEATS',
+        name: 'Music Festival',
+        venue: 'Pune Arena',
+        category: 'music',
+        startsAt: new Date(Date.now() + 7 * 86400000),
+        ticketPrice: '500.00',
+        seatsAvailable: 20,
+      },
+    });
+
+    const token = signToken(admin.id);
+
+    const response = await request(createApp())
+      .post(`/api/events/${event.id}/add-seats`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ seats: 50 });
+
+    expect(response.status).toBe(200);
+    expect(response.body.event.seatsAvailable).toBe(70);
+
+    const updatedEvent = await prisma.event.findUnique({
+      where: { id: event.id },
+    });
+
+    expect(updatedEvent?.seatsAvailable).toBe(70);
+  });
+
+  it('rejects a regular user trying to add seats', async () => {
+    const user = await prisma.user.create({
+      data: {
+        email: 'add-seats-user@example.com',
+        passwordHash: 'test-hash',
+        role: 'USER',
+      },
+    });
+
+    const event = await prisma.event.create({
+      data: {
+        eventCode: 'EVT-ADD-SEATS-USER',
+        name: 'Tech Conference',
+        venue: 'Pune Convention Centre',
+        category: 'technology',
+        startsAt: new Date(Date.now() + 7 * 86400000),
+        ticketPrice: '750.00',
+        seatsAvailable: 20,
+      },
+    });
+
+    const token = signToken(user.id);
+
+    const response = await request(createApp())
+      .post(`/api/events/${event.id}/add-seats`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ seats: 50 });
+
+    expect(response.status).toBe(403);
+
+    const unchangedEvent = await prisma.event.findUnique({
+      where: { id: event.id },
+    });
+
+    expect(unchangedEvent?.seatsAvailable).toBe(20);
+  });
+});

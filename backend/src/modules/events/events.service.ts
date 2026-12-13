@@ -148,3 +148,25 @@ export async function deleteEvent(id: number) {
     throw error;
   }
 }
+
+export async function addEventSeats(id: number, seats: number) {
+  try {
+    return await prisma.event.update({
+      where: { id },
+      data: {
+        seatsAvailable: {
+          increment: seats,
+        },
+      },
+    });
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === 'P2025'
+    ) {
+      throw new AppError(404, 'EVENT_NOT_FOUND', 'Event not found');
+    }
+
+    throw error;
+  }
+}

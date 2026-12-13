@@ -6,6 +6,7 @@ import {
   listUpcomingEvents,
   updateEvent,
   deleteEvent,
+  addEventSeats,
   type CreateEventInput,
   type ListEventsFilters,
   type UpdateEventInput,
@@ -13,6 +14,7 @@ import {
 import {
   listEventsQuerySchema,
   updateEventSchema,
+  addSeatsSchema,
 } from './events.schemas';
 export async function create(req: Request, res: Response) {
   const event = await createEvent(req.body as CreateEventInput);
@@ -86,4 +88,32 @@ export async function remove(req: Request, res: Response) {
   res.status(200).json({
     message: 'Event deleted successfully',
   });
+}
+
+export async function addSeats(req: Request, res: Response) {
+  const id = Number(req.params.id);
+
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new ValidationError([
+      {
+        field: 'id',
+        message: 'Event ID must be a positive integer',
+      },
+    ]);
+  }
+
+  const result = addSeatsSchema.safeParse(req.body);
+
+  if (!result.success) {
+    const details = result.error.issues.map((issue) => ({
+      field: issue.path.join('.'),
+      message: issue.message,
+    }));
+
+    throw new ValidationError(details);
+  }
+
+  const event = await addEventSeats(id, result.data.seats);
+
+  res.status(200).json({ event });
 }
