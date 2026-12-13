@@ -5,6 +5,7 @@ import {
   getUserBookings,
   cancelBooking,
 } from './bookings.service';
+import { bookEventSchema } from './bookings.schemas';
 
 export async function create(
   req: Request,
@@ -55,6 +56,38 @@ export async function cancel(
     const booking = await cancelBooking(req.user!.id, bookingId);
 
     res.status(200).json({ booking });
+  } catch (error) {
+    next(error);
+  }
+}
+
+
+export async function bookEvent(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const eventId = Number(req.params.id);
+
+    if (!Number.isInteger(eventId) || eventId <= 0) {
+      res.status(400).json({
+        error: {
+          code: 'INVALID_EVENT_ID',
+          message: 'Event ID must be a positive integer',
+        },
+      });
+      return;
+    }
+
+    const { tickets } = bookEventSchema.parse(req.body);
+
+    const booking = await createBooking(req.user!.id, {
+      eventId,
+      quantity: tickets,
+    });
+
+    res.status(201).json({ booking });
   } catch (error) {
     next(error);
   }

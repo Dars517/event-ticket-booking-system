@@ -1,3 +1,4 @@
+
 import { z } from 'zod';
 
 export const createBookingSchema = z.object({
@@ -5,5 +6,12 @@ export const createBookingSchema = z.object({
   quantity: z
     .number()
     .int('Ticket quantity must be a whole number')
+    .min(1, 'At least one ticket must be booked'),
+});
+
+export const bookEventSchema = z.object({
+  tickets: z
+    .number()
+    .int('Ticket count must be a whole number')
     .min(1, 'At least one ticket must be booked'),
 });

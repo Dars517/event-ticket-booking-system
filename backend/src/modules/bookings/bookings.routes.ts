@@ -7,6 +7,10 @@ import { create, list, cancel } from './bookings.controller';
 
 export const bookingsRouter = Router();
 
+// Required assessment endpoint: get the logged-in user's bookings.
+bookingsRouter.get('/me', authenticate, list);
+
+// Keep the existing endpoint as a compatibility route.
 bookingsRouter.get('/', authenticate, list);
 
 bookingsRouter.post(

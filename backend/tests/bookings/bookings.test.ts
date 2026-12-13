@@ -125,6 +125,56 @@ describe('GET /api/bookings', () => {
   });
 });
 
+describe('GET /api/bookings/me', () => {
+  it('returns only bookings belonging to the logged-in user', async () => {
+    const user = await prisma.user.create({
+      data: {
+        email: 'my-bookings-endpoint@example.com',
+        passwordHash: 'test-hash',
+        role: 'USER',
+      },
+    });
+
+    const event = await prisma.event.create({
+      data: {
+        eventCode: 'EVT-ME-001',
+        name: 'Java Conference',
+        venue: 'Pune',
+        category: 'technology',
+        startsAt: new Date(Date.now() + 7 * 86400000),
+        ticketPrice: '500.00',
+        seatsAvailable: 20,
+      },
+    });
+
+    await prisma.booking.create({
+      data: {
+        bookingCode: 'BK-ME-001',
+        userId: user.id,
+        eventId: event.id,
+        quantity: 2,
+        totalPrice: '1000.00',
+      },
+    });
+
+    const token = signToken(user.id);
+
+    const response = await request(createApp())
+      .get('/api/bookings/me')
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.bookings).toHaveLength(1);
+    expect(response.body.bookings[0].userId).toBe(user.id);
+    expect(response.body.bookings[0].bookingCode).toBe('BK-ME-001');
+  });
+
+  it('rejects requests without authentication', async () => {
+    const response = await request(createApp()).get('/api/bookings/me');
+
+    expect(response.status).toBe(401);
+  });
+});
 
 describe('POST /api/bookings/:id/cancel', () => {
   it('cancels a booking and restores the available seats', async () => {
@@ -172,5 +222,52 @@ describe('POST /api/bookings/:id/cancel', () => {
     });
 
     expect(updatedEvent?.seatsAvailable).toBe(10);
+  });
+});
+
+
+describe('POST /api/events/:id/book', () => {
+  it('allows a logged-in user to book tickets using the event endpoint', async () => {
+    const user = await prisma.user.create({
+      data: {
+        email: 'event-booking-user@example.com',
+        passwordHash: 'test-hash',
+        role: 'USER',
+      },
+    });
+
+    const event = await prisma.event.create({
+      data: {
+        eventCode: 'EVT-EVENT-BOOK-001',
+        name: 'Technology Conference',
+        venue: 'Pune Convention Centre',
+        category: 'technology',
+        startsAt: new Date(Date.now() + 7 * 86400000),
+        ticketPrice: '600.00',
+        seatsAvailable: 20,
+      },
+    });
+
+    const token = signToken(user.id);
+
+    const response = await request(createApp())
+      .post(`/api/events/${event.id}/book`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ tickets: 2 });
+
+    expect(response.status).toBe(201);
+    expect(response.body.booking).toMatchObject({
+      userId: user.id,
+      eventId: event.id,
+      quantity: 2,
+      status: 'CONFIRMED',
+    });
+    expect(response.body.booking.totalPrice).toBe('1200');
+
+    const updatedEvent = await prisma.event.findUnique({
+      where: { id: event.id },
+    });
+
+    expect(updatedEvent?.seatsAvailable).toBe(18);
   });
 });
