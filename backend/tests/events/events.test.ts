@@ -393,6 +393,7 @@ describe('GET /api/events/search', () => {
   });
 });
 
+
 describe('PUT /api/events/:id', () => {
   it('allows an admin to update an event using PUT', async () => {
     const admin = await prisma.user.create({
@@ -425,7 +426,95 @@ describe('PUT /api/events/:id', () => {
     expect(response.status).toBe(200);
     expect(response.body.event.name).toBe('Updated Using PUT');
   });
+
+  it('allows an admin to update an event code', async () => {
+    const admin = await prisma.user.create({
+      data: {
+        email: 'update-code-admin@example.com',
+        passwordHash: 'test-hash',
+        role: 'ADMIN',
+      },
+    });
+
+    const token = signToken(admin.id);
+
+    const event = await prisma.event.create({
+      data: {
+        eventCode: 'EVT-OLD-CODE',
+        name: 'Event Code Update Test',
+        venue: 'Pune Arena',
+        category: 'music',
+        startsAt: new Date(Date.now() + 7 * 86400000),
+        ticketPrice: '500.00',
+        seatsAvailable: 100,
+      },
+    });
+
+    const response = await request(createApp())
+      .put(`/api/events/${event.id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ eventCode: 'EVT-NEW-CODE' });
+
+    expect(response.status).toBe(200);
+    expect(response.body.event.eventCode).toBe('EVT-NEW-CODE');
+
+    const updatedEvent = await prisma.event.findUnique({
+      where: { id: event.id },
+    });
+
+    expect(updatedEvent?.eventCode).toBe('EVT-NEW-CODE');
+  });
+
+  it('rejects updating an event to an event code that already exists', async () => {
+    const admin = await prisma.user.create({
+      data: {
+        email: 'duplicate-code-admin@example.com',
+        passwordHash: 'test-hash',
+        role: 'ADMIN',
+      },
+    });
+
+    const token = signToken(admin.id);
+
+    const firstEvent = await prisma.event.create({
+      data: {
+        eventCode: 'EVT-EXISTING-CODE',
+        name: 'First Event',
+        venue: 'Pune Arena',
+        category: 'music',
+        startsAt: new Date(Date.now() + 7 * 86400000),
+        ticketPrice: '500.00',
+        seatsAvailable: 100,
+      },
+    });
+
+    const secondEvent = await prisma.event.create({
+      data: {
+        eventCode: 'EVT-SECOND-CODE',
+        name: 'Second Event',
+        venue: 'Mumbai Arena',
+        category: 'music',
+        startsAt: new Date(Date.now() + 8 * 86400000),
+        ticketPrice: '600.00',
+        seatsAvailable: 100,
+      },
+    });
+
+    const response = await request(createApp())
+      .put(`/api/events/${secondEvent.id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ eventCode: firstEvent.eventCode });
+
+    expect(response.status).toBe(409);
+
+    const unchangedEvent = await prisma.event.findUnique({
+      where: { id: secondEvent.id },
+    });
+
+    expect(unchangedEvent?.eventCode).toBe('EVT-SECOND-CODE');
+  });
 });
+
 
 
 describe('POST /api/events/:id/add-seats', () => {

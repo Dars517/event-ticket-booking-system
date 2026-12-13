@@ -53,7 +53,8 @@ export const listEventsQuerySchema = z.object({
   },
 );
 
-export const updateEventSchema = z.object({
+  export const updateEventSchema = z.object({
+  eventCode: z.string().trim().min(1, 'Event code is required').optional(),
   name: z.string().trim().min(1, 'Event name is required').optional(),
   description: z.string().optional(),
   venue: z.string().trim().min(1, 'Venue is required').optional(),

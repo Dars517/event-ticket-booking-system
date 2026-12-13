@@ -1,0 +1,45 @@
+CHATGPT ASSISTANCE RECORD
+Event Ticket Booking System — Incubyte Software Craftsperson Apprenticeship
+Date: 13 December 2026
+
+IMPORTANT NOTE ABOUT THIS RECORD
+This file is an honest summary of ChatGPT assistance available in the current project conversation context. It is NOT a complete verbatim export of every ChatGPT conversation or every prompt used during the entire project. Earlier project work is represented only where details were available in the conversation context. A complete conversation export, if required by the assessment, should be obtained separately through ChatGPT's data export or by saving the complete original conversations.
+
+AI TOOL
+ChatGPT (OpenAI)
+
+PROJECT CONTEXT
+The user developed a full-stack Event Ticket Booking System for the Incubyte Software Craftsperson Apprenticeship assessment. The project uses a Node.js/TypeScript/Express backend, PostgreSQL with Prisma, JWT authentication, and a React/TypeScript/Vite/Tailwind frontend.
+
+HOW CHATGPT ASSISTED
+1. Helped break the assessment requirements into manageable development and verification steps.
+2. Helped the user understand backend implementation, routes, controllers, services, validation, authentication, authorization, event management, booking, cancellation, and seat management.
+3. Helped debug implementation and test failures based on terminal output and code shared by the user.
+4. Guided manual verification of registration, login, event search and filtering, ticket booking, seat reduction, booking history, cancellation, seat restoration, duplicate cancellation prevention, and administrator event operations.
+5. Helped interpret automated backend test results and TypeScript typecheck results.
+6. Guided creation of project documentation, including README.md and TEST_REPORT.md.
+7. Helped prepare the project evidence folders and identify screenshots and AI conversation records required for submission.
+
+EXAMPLES OF USER REQUESTS IN THE AVAILABLE CONVERSATION
+- The user shared backend test output and asked to continue completing the assessment project.
+- The user shared the root project directory, Git status, and placeholder README so the documentation could be completed accurately.
+- The user provided backend and frontend package.json files and the Prisma schema so setup instructions would match the actual project.
+- The user provided Prisma configuration, migration folder contents, Vitest configuration, and environment template to verify database setup instructions.
+- The user shared the saved README contents for review.
+- The user shared the successful frontend production build output.
+- The user shared the screenshots and Git status, then requested that ChatGPT provide a .txt record for the prompts folder.
+
+VERIFICATION RESULTS REPORTED BY THE USER
+- Backend automated tests: 8 test files passed; 49 tests passed.
+- Backend TypeScript typecheck: passed.
+- Frontend production build: passed (TypeScript build and Vite production build).
+- Manual frontend verification reported by the user included registration/login, event search/filtering, booking two tickets, seat count reduction, viewing My Bookings, cancellation, seat restoration, prevention of repeat cancellation, administrator event creation/editing/seat addition, and deletion protection for events with existing bookings.
+
+HOW AI SUGGESTIONS WERE USED
+ChatGPT provided explanations, debugging guidance, suggested documentation, and step-by-step instructions. The user ran commands and tested the application locally, then shared actual outputs to determine the next steps. This record does not claim that every line of project code was written by ChatGPT or that every suggestion was accepted without review.
+
+LIMITATIONS
+- This file is a summary, not a full verbatim transcript.
+- It does not include every earlier project prompt or response.
+- It does not contain credentials, passwords, JWT secrets, or database connection strings.
+- The user should add the genuine complete conversation export separately if the assessment requires complete AI chat histories.

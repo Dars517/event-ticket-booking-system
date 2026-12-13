@@ -122,22 +122,11 @@ export async function updateEvent(id: number, input: UpdateEventInput) {
     });
   } catch (error) {
     if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === 'P2025'
-    ) {
-      throw new AppError(404, 'EVENT_NOT_FOUND', 'Event not found');
-    }
-
-    throw error;
-  }
+  error instanceof Prisma.PrismaClientKnownRequestError &&
+  error.code === 'P2002'
+) {
+  throw new AppError(409, 'EVENT_CODE_EXISTS', 'Event code already exists');
 }
-
-export async function deleteEvent(id: number) {
-  try {
-    await prisma.event.delete({
-      where: { id },
-    });
-  } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
       error.code === 'P2025'
@@ -148,6 +137,34 @@ export async function deleteEvent(id: number) {
     throw error;
   }
 }
+
+
+export async function deleteEvent(id: number) {
+  try {
+    await prisma.event.delete({
+      where: { id },
+    });
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError
+    ) {
+      if (error.code === 'P2025') {
+        throw new AppError(404, 'EVENT_NOT_FOUND', 'Event not found');
+      }
+
+      if (error.code === 'P2003') {
+        throw new AppError(
+          409,
+          'EVENT_HAS_BOOKINGS',
+          'This event cannot be deleted because it has existing bookings.',
+        );
+      }
+    }
+
+    throw error;
+  }
+}
+
 
 export async function addEventSeats(id: number, seats: number) {
   try {
