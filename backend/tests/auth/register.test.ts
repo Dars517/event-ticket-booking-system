@@ -30,6 +30,7 @@ describe('POST /api/auth/register', () => {
     expect(stored.email).toBe(email);
     expect(stored.passwordHash).not.toBe(password);
     expect(await bcrypt.compare(password, stored.passwordHash)).toBe(true);
+    expect(stored.role).toBe('USER');
   });
 	
   it('rejects registration when email is missing', async () => {
