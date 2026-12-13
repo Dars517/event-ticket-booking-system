@@ -74,4 +74,38 @@ describe('POST /api/auth/login', () => {
       });
     });
   });
+
+  describe('with invalid input', () => {
+    it('returns 400 when email is missing', async () => {
+      const response = await request(createApp())
+        .post(LOGIN_URL)
+        .send({ password });
+
+      expect(response.status).toBe(400);
+    });
+
+    it('returns 400 when email is invalid', async () => {
+      const response = await request(createApp())
+        .post(LOGIN_URL)
+        .send({ email: 'not-an-email', password });
+
+      expect(response.status).toBe(400);
+    });
+
+    it('returns 400 when password is missing', async () => {
+      const response = await request(createApp())
+        .post(LOGIN_URL)
+        .send({ email });
+
+      expect(response.status).toBe(400);
+    });
+
+    it('returns 400 when password is empty', async () => {
+      const response = await request(createApp())
+        .post(LOGIN_URL)
+        .send({ email, password: '' });
+
+      expect(response.status).toBe(400);
+    });
+  });
 });
