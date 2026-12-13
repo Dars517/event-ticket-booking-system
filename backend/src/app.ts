@@ -3,6 +3,8 @@ import express from 'express';
 import { errorHandler } from './middleware/errorHandler';
 import { notFound } from './middleware/notFound';
 import { authRouter } from './modules/auth/auth.routes';
+import { eventsRouter } from './modules/events/events.routes';
+import { bookingsRouter } from './modules/bookings/bookings.routes';
 
 export function createApp() {
   const app = express();
@@ -10,8 +12,8 @@ export function createApp() {
   app.use(express.json());
 
   app.use('/api/auth', authRouter);
-
-  // Feature routers will be mounted here, before the fallbacks.
+  app.use('/api/events', eventsRouter);
+  app.use('/api/bookings', bookingsRouter);
 
   app.use(notFound);
   app.use(errorHandler);

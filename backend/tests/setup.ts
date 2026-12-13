@@ -21,8 +21,8 @@ beforeEach(async () => {
   const databaseName = await getConnectedDatabaseName();
   assertTestDatabaseName(databaseName);
 
-  // Clear users before every test.
-  await prisma.$executeRaw`TRUNCATE TABLE users CASCADE`;
+  // Clear users and events before every test.
+  await prisma.$executeRaw`TRUNCATE TABLE events, users RESTART IDENTITY CASCADE`;
 });
 
 afterAll(async () => {
