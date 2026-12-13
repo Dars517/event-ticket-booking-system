@@ -1,0 +1,120 @@
+SUMMARY OF ONE CLAUDE CONVERSATION (THIS IS NOT THE CHAT HISTORY)
+
+Project:   Event Ticket Booking System - Incubyte Software Craftsperson Apprenticeship TDD kata
+Developer: Darshan Salunke
+AI tool:   Claude (Anthropic), used in the Claude app (session model: claude-sonnet-5-5)
+Period:    Fri 11 Dec 2026 to Sun 13 Dec 2026 (IST), up to the login input validation step
+Written:   13 Dec 2026, by Claude, at the developer's request
+
+IMPORTANT
+This file is a short summary. It is not the AI chat history that the assessment asks for in prompts/.
+The complete, unedited export of this conversation is a separate item. ChatGPT was also used on this
+project; its history is not described here. Work done in other chats or after the point named above
+is not described here either.
+
+
+1. WHAT CLAUDE WAS USED FOR
+
+Claude acted as a senior engineer and TDD mentor. It did not build the application in one go. It gave
+one small step at a time, with exact file paths, commands and the output to expect, and the developer
+ran every step on his own machine and reported the results.
+
+Planning (Fri 11 Dec)
+- Read the assessment PDF, the job description, the FAQ and the developer's project brief.
+- Proposed the architecture (routes, middleware, controllers, services, Prisma), the PostgreSQL schema,
+  the backend and frontend folder structures, a feature-by-feature TDD roadmap, edge cases (overbooking
+  under concurrent requests, double cancellation, past events), a Git commit strategy and which
+  optional extras were realistic.
+- Re-planned the schedule after the developer said he had about 6 + 6 + 3-4 hours, and listed what to
+  cut first if time ran short.
+- Recommended pinning Prisma 7 instead of the then-default Prisma 8 release candidate.
+
+Implementation, in order, each as red test, then green code, then refactor
+1. Walking skeleton: Express 5 + TypeScript + Vitest + Supertest; JSON 404 for unknown routes; 400 for
+   malformed JSON; error handling moved into middleware.
+2. Prisma 7 configuration: config file (custom name prisma7.config.ts, run with --config), schema
+   skeleton, separate .env / .env.test / .env.example, secrets git-ignored.
+3. Test database safety: refuse to run tests unless the database name ends in _test; migrations applied
+   to the test database before the run; users table emptied before each test; Prisma disconnected
+   afterwards.
+4. User registration: happy-path test (201; response is exactly id, email, createdAt; bcrypt hash
+   stored), then the route, controller, service and password helper.
+5. Registration input validation with Zod: four failing tests (missing email, invalid email, missing
+   password, password shorter than 8), then AppError / ValidationError, a reusable validateBody
+   middleware and the error-handler mapping to
+   { error: { code: "VALIDATION_ERROR", message, details: [{ field, message }] } }.
+6. Login design and tests: eight agreed test cases; jsonwebtoken installed; JWT_SECRET and
+   JWT_EXPIRES_IN added to the env files; slice 1 (success response and a signed HS256 token whose
+   only claims are sub, iat and exp, with sub = String(user.id)); then login input validation with
+   loginSchema (no minimum password length at login).
+
+
+2. WHAT THE DEVELOPER DID
+
+- Created the repository, the databases and his own .env files, and kept the real secrets out of every
+  chat and every commit.
+- Ran every command, ran the tests, reported the real output and made the commits.
+- Made the design decisions, for example: the user id is an integer; he approved the login design
+  (response shape { token, user: { id, email } }, generic INVALID_CREDENTIALS error, HS256 tokens,
+  dummy-hash comparison) with his corrections.
+- Reviewed Claude's code and caught a mistake (see section 4).
+
+
+3. HOW CLAUDE'S OUTPUT WAS CHECKED
+
+- Claude could not run the developer's repository. For most steps it rebuilt the same files in a
+  separate scratch project with an in-memory stand-in for Prisma, to check that the red tests failed
+  for the stated reason, that the green code made them pass and that TypeScript compiled.
+- Those scratch runs were not a substitute for the developer's own runs against PostgreSQL. The real
+  results are the ones the developer reported in the chat (for example, the registration happy-path
+  test going green, and the login slice 1 red run failing with 404 as expected). Results the developer
+  did not paste into this conversation are not claimed here.
+- Claude was told not to invent test results, and each step ended with "send me the output".
+
+
+4. MISTAKES IN CLAUDE'S OUTPUT THAT WERE CAUGHT
+
+- Claude assumed text (UUID) user ids. The real Prisma model uses an integer id, and the developer
+  corrected the login tests and the later steps (id type, the sub claim as String(user.id), numeric id
+  in the response).
+- The login controller imported RegisterInput from the schemas file although the project exports it
+  from the service file. The developer found this in review; Claude corrected the file and explained
+  how to check for accidentally removed code.
+- Claude's expected "git diff --numstat" counts were unreliable. It replaced them with a
+  snapshot-and-compare check that lists only the removed lines.
+- A comment in .env.example claimed a minimum-length check on JWT_SECRET that did not exist yet;
+  Claude corrected this in a later message.
+- A service file once held a duplicated type declaration after a paste over an existing file. Claude
+  diagnosed it from the error output and gave a clean replacement plus a check for stray exports.
+
+
+5. WHERE THE DEVELOPER AND CLAUDE DISAGREED
+
+- Commit trailers: a suggestion (from another tool) to use "AI-assisted-by: Claude" instead of
+  Co-authored-by. Claude kept "Co-authored-by: Claude <AI@users.noreply.github.com>" because the
+  assessment requires that exact trailer form.
+- Config file name: Claude accepted the suggestion to use prisma7.config.ts and added an npm script
+  (db:validate) that passes --config prisma7.config.ts to every Prisma command.
+- Login slice 1 deliberately left out the password check and the 401 response, so the next slice's
+  tests would genuinely fail first. Claude flagged that the endpoint was unsafe until that slice and
+  advised not to push.
+
+
+6. CLAUDE'S OBSERVATIONS ON THE EFFECT ON THE WORKFLOW
+
+- The red-green-refactor discipline held up because every step required seeing the test fail for the
+  right reason before writing code.
+- Most problems came from the gap between suggested code and the real repository (ids, import paths,
+  half-replaced files), not from the business rules. Running the tests after each step was what
+  caught them.
+- The developer should describe his own reflection in his own words in the README section "My AI
+  Usage". This summary is only an account of what this conversation contained.
+
+
+7. NOT COVERED BY THIS CONVERSATION
+
+Claude produced no code in this conversation for: the login invalid-credentials (401) slice, registration
+email normalization and duplicate-email handling, events (create, list, search, update, delete,
+add seats), booking, bookings list, cancellation, admin roles and route protection, concurrency tests,
+the React frontend, CI, deployment, or the README. If those were built, they came from other sessions or
+tools, which need their own entries in prompts/ and in "My AI Usage".
