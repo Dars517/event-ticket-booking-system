@@ -44,4 +44,34 @@ describe('POST /api/auth/login', () => {
       expect(Object.keys(payload).sort()).toEqual(['exp', 'iat', 'sub']);
     });
   });
+
+  describe('with invalid credentials', () => {
+    it('returns 401 when the password is incorrect', async () => {
+      const response = await request(createApp())
+        .post(LOGIN_URL)
+        .send({ email, password: 'WrongPassword123!' });
+
+      expect(response.status).toBe(401);
+      expect(response.body).toEqual({
+        error: {
+          code: 'INVALID_CREDENTIALS',
+          message: 'Invalid email or password',
+        },
+      });
+    });
+
+    it('returns the same 401 response when the email does not exist', async () => {
+      const response = await request(createApp())
+        .post(LOGIN_URL)
+        .send({ email: 'unknown@example.com', password });
+
+      expect(response.status).toBe(401);
+      expect(response.body).toEqual({
+        error: {
+          code: 'INVALID_CREDENTIALS',
+          message: 'Invalid email or password',
+        },
+      });
+    });
+  });
 });
