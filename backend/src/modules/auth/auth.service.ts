@@ -1,5 +1,6 @@
 import { hashPassword } from '../../lib/password';
 import { prisma } from '../../lib/prisma';
+import { signToken } from '../../lib/token';
 
 export type RegisterInput = { email: string; password: string };
 
@@ -12,4 +13,26 @@ export async function registerUser({ email, password }: RegisterInput): Promise<
 
   // Pick the safe fields explicitly instead of returning the database row.
   return { id: user.id, email: user.email, createdAt: user.createdAt };
+}
+
+export type LoginInput = { email: string; password: string };
+
+export type LoginResult = {
+  token: string;
+  user: { id: number; email: string };
+};
+
+export async function loginUser({ email }: LoginInput): Promise<LoginResult> {
+  // Password verification will be added in the next TDD slice.
+  const user = await prisma.user.findUniqueOrThrow({
+    where: { email },
+  });
+
+  return {
+    token: signToken(user.id),
+    user: {
+      id: user.id,
+      email: user.email,
+    },
+  };
 }
